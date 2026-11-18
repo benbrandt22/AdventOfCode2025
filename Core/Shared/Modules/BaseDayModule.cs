@@ -1,4 +1,6 @@
-﻿namespace Core.Shared.Modules;
+﻿using SkiaSharp;
+
+namespace Core.Shared.Modules;
 
 public abstract class BaseDayModule : IDayModule
 {
@@ -29,4 +31,24 @@ public abstract class BaseDayModule : IDayModule
     protected string GetData(string inputType) => _inputDataProvider.GetInputData(Year, Day, inputType);   
     internal void WriteLine(string line = "") => _outputHelper.WriteLine(line);
     internal void WriteHorizontalRule(int length = 80) => WriteLine(new string('-', length));
+
+    /// <summary>
+    /// Writes the image to a temporary file and outputs a file link to the test output
+    /// </summary>
+    internal void WriteImageToTestOutput(SKBitmap image, string? caption = null)
+    {
+        // TODO: explore xunit3 and attaching to test output?
+
+        var path = Path.ChangeExtension(Path.GetTempFileName(), ".png");
+
+        using (var data = SKImage.FromBitmap(image).Encode(SKEncodedImageFormat.Png, 100))
+        using (var stream = File.OpenWrite(path))
+        {
+            data.SaveTo(stream);
+        }
+
+        var prefix = string.IsNullOrEmpty(caption) ? "" : $"{caption} ";
+        var fileLink = new Uri(path).AbsoluteUri;
+        _outputHelper.WriteLine($"{prefix}{fileLink}");
+    }
 }
