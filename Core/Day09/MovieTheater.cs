@@ -65,7 +65,7 @@ public class MovieTheater : BaseDayModule
         canvas.DrawPath(path, fill);
         canvas.DrawPath(path, stroke);
 
-        WriteImageToTestOutput(bitmap, "compressed coordinate map:");
+        WriteImageToTestOutput(bitmap, "compressed-coordinate-map");
 
         var maxArea = tileCoordinates
             .GetAllPairs()

@@ -35,20 +35,10 @@ public abstract class BaseDayModule : IDayModule
     /// <summary>
     /// Writes the image to a temporary file and outputs a file link to the test output
     /// </summary>
-    internal void WriteImageToTestOutput(SKBitmap image, string? caption = null)
+    internal void WriteImageToTestOutput(SKBitmap image, string name)
     {
-        // TODO: explore xunit3 and attaching to test output?
-
-        var path = Path.ChangeExtension(Path.GetTempFileName(), ".png");
-
         using (var data = SKImage.FromBitmap(image).Encode(SKEncodedImageFormat.Png, 100))
-        using (var stream = File.OpenWrite(path))
-        {
-            data.SaveTo(stream);
-        }
-
-        var prefix = string.IsNullOrEmpty(caption) ? "" : $"{caption} ";
-        var fileLink = new Uri(path).AbsoluteUri;
-        _outputHelper.WriteLine($"{prefix}{fileLink}");
+        // Attach to test output (viewble in VS2026+)
+        TestContext.Current.AddAttachment($"{name}.png", data.ToArray(), "image/png");
     }
 }
